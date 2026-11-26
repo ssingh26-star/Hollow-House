@@ -38,3 +38,16 @@ luac.out
 *.i*86
 *.x86_64
 *.hex
+
+# Editor files
+.vscode/
+.idea/
+
+# Operating system files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Temporary files
+*.tmp
+*.bak
