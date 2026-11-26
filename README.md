@@ -1,29 +1,27 @@
 # The Hollow House
 
-## About the Project
+A text-based haunted house adventure game developed in Lua.
 
-The Hollow House is a text-based adventure game written in Lua. The player is trapped inside a haunted house and must explore different rooms, collect items, solve puzzles, and find a way to escape.
+## About
+
+The Hollow House is a text-based adventure in which the player is trapped in a haunted house. Players explore rooms, collect items, solve puzzles, and attempt to escape.
 
 ## Objective
 
-Find the iron key and unlock the front door to escape the Hollow House.
+Find the iron key and unlock the front door to escape the house.
 
-## Gameplay
-
-The game is played by entering text commands into the terminal.
-
-### Commands
+## Commands
 
 | Command | Description |
 |---|---|
 | `look` | Describes the current room. |
-| `go <direction>` | Moves in a specified direction. |
+| `go <direction>` | Moves in a direction. |
 | `take <item>` | Picks up an item. |
 | `use <item>` | Uses an item. |
 | `examine <thing>` | Examines an object. |
 | `code <number>` | Enters a code. |
-| `inventory` | Displays carried items. |
-| `help` | Displays available commands. |
+| `inventory` | Displays inventory. |
+| `help` | Displays commands. |
 | `quit` | Exits the game. |
 
 ## Rooms
@@ -40,19 +38,17 @@ The game is played by entering text commands into the terminal.
 - Lua
 - GitHub
 
-## How to Run
+## Running the Game
 
-1. Install a Lua interpreter.
-2. Download or clone this repository.
-3. Open a terminal in the project folder.
-4. Run the game using:
+Once the completed game is assembled:
+
+1. Install Lua.
+2. Clone or download the repository.
+3. Open a terminal in the project directory.
+4. Run:
 
    `lua main.lua`
 
-## Contributors
+## Team Project
 
-Each team member is responsible for developing and testing assigned rooms and features.
-
-## Project Status
-
-Currently in development.
+This project is collaboratively developed. Team members contribute individual rooms and features which are integrated into the complete game.
