@@ -1,7 +1,5 @@
--- ============================================================
--- THE HOLLOW HOUSE - shared game engine
--- Run from the project directory: lua main.lua
--- ============================================================
+-- The Hollow House: shared Lua game engine.
+-- Run directly with lua main.lua, or through the C host.
 
 -- Load the existing room modules without changing their files.
 local rooms = {
@@ -13,6 +11,7 @@ local rooms = {
     cellar = require("rooms.cellar")
 }
 
+-- Player state is shared by the command handlers.
 local current = "foyer"
 local inventory = {}
 local puzzleState = {}
@@ -25,6 +24,7 @@ for id, room in pairs(rooms) do
     end
 end
 
+-- Sort table keys so exits, objects and inventory display consistently.
 local function sortedKeys(t)
     local keys = {}
     for key in pairs(t) do
@@ -38,15 +38,37 @@ local function list(values)
     return #values > 0 and table.concat(values, ", ") or "none"
 end
 
+-- The C host provides print_colored; standalone Lua uses normal print.
+-- Assign a color to each room based on its atmosphere.
+local roomColors = {
+    foyer = "cyan",
+    dining = "yellow",
+    nursery = "green",
+    attic = "red",
+    parlor = "yellow",
+    cellar = "red"
+}
+
+-- Use the C host for colored output when available.
+local function showDescription(description)
+    if type(print_colored) == "function" then
+        print_colored(description, roomColors[current] or "cyan")
+    else
+        print(description)
+    end
+end
+
+-- Display the current room using the shared room data.
 local function look()
     local room = rooms[current]
     print("\n" .. room.name)
-    print(room.description)
+    showDescription(room.description)
     print("Exits: " .. list(sortedKeys(room.exits)))
     print("Objects: " .. list(sortedKeys(room.things)))
     print("Items: " .. list(room.items))
 end
 
+-- Resolve a direction through the current room's exits and check locks.
 local function go(direction)
     local room = rooms[current]
     local destination = room.exits[direction]
@@ -72,6 +94,7 @@ local function go(direction)
     look()
 end
 
+-- Transfer an item from the room to inventory, preventing duplicate pickup.
 local function take(item)
     local items = rooms[current].items
     for i, name in ipairs(items) do
@@ -85,6 +108,7 @@ local function take(item)
     print("That item is not here.")
 end
 
+-- Show object clues, including the strongbox's current puzzle state.
 local function examine(object)
     local room = rooms[current]
     local puzzle = room.puzzle
@@ -101,6 +125,7 @@ local function examine(object)
     print(room.things[object] or "That object is not here.")
 end
 
+-- Validate ownership before using an item on a puzzle or locked exit.
 local function use(item)
     if not inventory[item] then
         print("You do not have that item.")
@@ -132,6 +157,7 @@ local function use(item)
     print("You cannot use that item here.")
 end
 
+-- Award the puzzle reward only after unlocking and entering the correct code.
 local function enterCode(code)
     local room = rooms[current]
     local puzzle = room.puzzle
@@ -184,23 +210,32 @@ local commands = {
     end
 }
 
-print("THE HOLLOW HOUSE")
-print("Find the iron key and escape. Type help for commands.")
-look()
+-- Public entry point: the C host calls this after loading the Lua script.
+function start_game()
+    print("THE HOLLOW HOUSE")
+    print("Find the iron key and escape. Type help for commands.")
+    look()
 
-while running do
-    io.write("\n> ")
-    io.flush()
-    local input = io.read("*l")
-    if not input then break end
+    while running do
+        io.write("\n> ")
+        io.flush()
+        local input = io.read("*l")
+        if not input then break end
 
-    local command, argument = input:lower():match("^%s*(%S+)%s*(.-)%s*$")
-    if command then
-        local action = commands[command]
-        if action then
-            action(argument)
-        else
-            print("Unknown command. Type help for commands.")
+        -- Normalize input and split the command from its (possibly multiword) argument.
+        local command, argument = input:lower():match("^%s*(%S+)%s*(.-)%s*$")
+        if command then
+            local action = commands[command]
+            if action then
+                action(argument)
+            else
+                print("Unknown command. Type help for commands.")
+            end
         end
     end
+end
+
+-- When launched directly, start here. The host sets this flag before loading.
+if not HOLLOW_HOUSE_EMBEDDED then
+    start_game()
 end
